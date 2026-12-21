@@ -1,0 +1,56 @@
+from pathlib import Path
+from html import escape
+
+lines = Path("copy.txt").read_text().splitlines()
+languages = {}
+for i in range(0,len(lines),6):
+    row = list(map(escape,lines[i].split('|')))
+    assert len(row)==22
+    languages[row[0]] = row, [list(map(escape,p.split('|'))) for p in lines[i+1:i+6]]
+
+def filename(lang,policy):
+    base = 'privacy' if policy else 'index'
+    return base + ('' if lang=='zh-Hans' else '-'+lang) + '.html'
+
+def render(lang, policy):
+    t, sections = languages[lang]
+    home, privacy = filename(lang,False),filename(lang,True)
+    options = ''.join(f'<a href="{filename(code,policy)}" lang="{code}">{data[0][1]}</a>' for code,data in languages.items())
+    email = '<a href="mailto:jack.firewoods2026@gmail.com">jack.firewoods2026@gmail.com</a>'
+    if policy:
+        parts = ''.join(f'<h2>{heading}</h2><p>{body}</p>' for heading,body in sections)
+        main = f'<article><a href="{home}">← {t[21]}</a><h1>{t[3]}</h1><time>2026-12-21</time>{parts}{email}</article>'
+    else:
+        features = ''.join(f'<div><img src="assets/{icon}.svg" width="60" alt=""><h2>{t[i]}</h2><p>{t[i+1]}</p></div>' for i,icon in [(12,"Letter"),(14,"Clock"),(16,"Calendar")])
+        main = f"""
+<section class="sky"><div class="hero">
+<div><strong>iPhone · iOS 26+</strong>
+<h1>{t[5]}<br>{t[6]}</h1><p>{t[7]}</p>
+<a class="cta" href="#family">{t[8]} ↓</a></div>
+<div class="demo" aria-hidden="true">
+<img class="cloud" src="assets/Puff.svg" alt=""><img class="cloud second" src="assets/Puff.svg" alt="">
+<div class="phone"><b><img src="assets/icon.png" width="30" alt="">{t[2]}</b>
+<div><img src="assets/Morning.svg" alt="">07:00 <small>{t[10]}</small></div>
+<div><img src="assets/Night.svg" alt="">22:00 <small>{t[11]}</small></div></div>
+<div class="notice"><img src="assets/Letter.svg" width="54" alt=""><div><small>{t[2]} · 07:01</small>{t[9]}</div></div>
+</div></div></section>
+<section class="features">{features}</section>
+<section id="family"><img src="assets/House.svg" width="74" alt=""><h2>{t[8]}</h2>
+<ol><li>{t[18]}</li><li>{t[19]}</li></ol></section>
+<p class="note">{t[20]}</p>"""
+    title=t[2]+' · '+(t[3] if policy else t[5]+' '+t[6])
+    Path(filename(lang,policy)).write_text(f"""<!doctype html>
+<html lang="{lang}"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title><meta name="description" content="{sections[0][1] if policy else t[7]}">
+<link rel="icon" href="assets/icon.png"><link rel="stylesheet" href="style.css"></head>
+<body><header><a class="brand" href="{home}"><img src="assets/icon.png" width="38" alt="">{t[2]}</a>
+<nav><a href="{privacy if not policy else home}">{t[3] if not policy else t[21]}</a>
+<details><summary>{t[1]}</summary><div>{options}</div></details></nav></header>
+<main>{main}</main>
+<footer><span>© 2026 {t[2]}</span><a href="{privacy}">{t[3]}</a><a href="mailto:jack.firewoods2026@gmail.com">{t[4]}</a></footer>
+</body></html>
+""")
+for code in languages:
+    render(code,False)
+    render(code,True)
