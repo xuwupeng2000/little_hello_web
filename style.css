@@ -4,6 +4,10 @@ header,footer,.hero,.features,#family,.note,article{width:min(1080px,90%);margin
 header,footer,nav,.brand,.phone b,.phone>div,.notice{display:flex;align-items:center;gap:12px}
 header,footer{justify-content:space-between;padding:18px 0;font-size:15px}
 nav{gap:26px}
+.social-links{width:fit-content;margin:16px auto 0;padding:0 10px;gap:12px;border-radius:999px;background:#080808}
+.social-links a{display:grid;width:52px;height:52px;place-items:center;border-radius:50%}
+.social-links a:focus-visible{outline:2px solid white;outline-offset:-3px}
+.social-links img{object-fit:contain}
 a,summary{color:inherit;cursor:pointer;text-decoration:none}
 a:hover,summary:hover,article a{text-decoration:underline;text-underline-offset:4px}
 .brand{font-size:20px;font-weight:750;gap:9px}
@@ -36,7 +40,10 @@ h2{font-size:23px;line-height:1.4;margin:10px 0}
 #family{background:#ffecef;border-radius:30px;padding:38px max(6%,24px);text-align:center}
 ol{max-width:650px;margin:22px auto 0;padding-left:22px;text-align:left}
 li+li{margin-top:12px}
-.note{margin:28px auto 52px;font-size:14px}
+.note{margin:24px auto 52px;background:#fff3d8;border:1px solid #f5d28c;border-radius:30px;padding:32px max(6%,24px)}
+.note h2{display:flex;align-items:center;justify-content:center;gap:10px;color:#79410e;margin:0 0 14px}
+.note h2::before{content:"!";display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#91440b;color:white;font:bold 19px/1 system-ui}
+.note p{max-width:650px;margin:auto;font-size:18px;line-height:1.8;color:#48341f}
 footer{border-top:1px solid #dae2e8;flex-wrap:wrap;padding:26px 0}
 footer span{margin-right:auto}
 article{max-width:730px;padding:48px 0 80px}
