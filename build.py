@@ -3,34 +3,28 @@ from html import escape
 
 lines = Path("copy.txt").read_text().splitlines()
 languages = {}
-for i in range(0,len(lines),6):
+for i in range(0,len(lines),10):
     row = list(map(escape,lines[i].split('|')))
-    assert len(row)==22
-    languages[row[0]] = row, [list(map(escape,p.split('|'))) for p in lines[i+1:i+6]]
+    assert len(row)==29, row[0]
+    blocks = [list(map(escape,p.split('|'))) for p in lines[i+1:i+10]]
+    assert len(blocks)==9 and all(len(pair)==2 and all(pair) for pair in blocks), row[0]
+    languages[row[0]] = row, blocks[:2], blocks[2:]
 
 def filename(lang,policy):
     base = 'privacy' if policy else 'index'
     return base + ('' if lang=='zh-Hans' else '-'+lang) + '.html'
 
 def render(lang, policy):
-    t, sections = languages[lang]
-    reminder, social = {
-        'zh-Hans': ('重要提示', '社交媒体'),
-        'zh-Hant': ('重要提示', '社群媒體'),
-        'en': ('Important information', 'Social media'),
-        'ja': ('大切なお知らせ', 'ソーシャルメディア'),
-        'ko': ('꼭 알아두세요', '소셜 미디어'),
-    }[lang]
-    nav_title, feature_title, morning, wake, link_title, accept = {
-        "zh-Hans": ("功能介绍", "小小安能做什么？", "每天一声早安", "选个时间，点开提醒就能报平安。用 iOS 26 或更高版本，还可以设成停闹钟时报平安。", "发出邀请", "家人确认"),
-        "zh-Hant": ("功能介紹", "小小安能做什麼？", "每天一聲早安", "選個時間，點開通知就能報平安。使用 iOS 26 或更新版本，也可以設定關掉鬧鐘時報平安。", "送出邀請", "家人確認"),
-        "en": ("Features", "How Little Hello helps", "A morning hello", "Pick a time and tap the notification to check in. On iOS 26 or later, you can also check in by stopping a Little Hello alarm.", "Send an invitation", "Accept the invitation"),
-        "ja": ("機能紹介", "ちいさな便りでできること", "毎朝のごあいさつ", "好きな時刻に通知を設定。タップすると便りが届きます。iOS 26以降ではアラームを止めて送ることもできます。", "招待を送る", "家族が承認する"),
-        "ko": ("기능 소개", "작은 안부로 할 수 있는 일", "매일 아침 인사", "원하는 시간에 알림을 눌러 안부를 전하세요. iOS 26 이상에서는 앱의 알람을 끌 때도 보낼 수 있어요.", "초대 보내기", "가족이 초대 수락하기"),
-    }[lang]
+    t, questions, sections = languages[lang]
+    reminder, social, nav_title, feature_title, link_title, accept, caption = t[22:]
     home, privacy = filename(lang,False),filename(lang,True)
-    options = ''.join(f'<a href="{filename(code,policy)}" lang="{code}">{data[0][1]}</a>' for code,data in languages.items())
+    options = []
+    for code, data in languages.items():
+        current = ' aria-current="page"' if code == lang else ''
+        options.append(f'<a href="{filename(code,policy)}" lang="{code}"{current}>{data[0][1]}</a>')
+    options = ''.join(options)
     email = '<a href="mailto:jack.firewoods2026@gmail.com">jack.firewoods2026@gmail.com</a>'
+    close = {'zh-Hans':'关闭','zh-Hant':'關閉','en':'Close','ko':'닫기','ja':'閉じる','vi':'Đóng','th':'ปิด','da':'Luk','ms':'Tutup','id':'Tutup'}[lang]
     hero = ""
     jump = ""
     if policy:
@@ -42,25 +36,39 @@ def render(lang, policy):
 <div class="hero wrap"><div class="copy">
 <h1>{t[5]}<br>{t[6]}</h1>
 <p>{t[7]}</p>
+<strong class="privacy-promise">{t[9]}</strong>
 <div class="actions"><a class="cta" href="#family">{t[8]} <span aria-hidden="true">↓</span></a>
 <span class="version">iPhone · iOS 17+</span></div>
 </div></div>"""
-        cards = [(morning,wake), (t[12],t[13]), (t[14],t[15]), (t[16],t[17])]
-        features = ''.join(f'<div class="feature"><div aria-hidden="true" class="art scene{i}"></div><h3>{label}</h3><p>{text}</p></div>' for i,(label,text) in enumerate(cards))
+        cards = [('checkin',12), ('schedule',10), ('family',14), ('medicine',16)]
+        features = ''
+        gallery = 'en' if lang == 'ms' else lang
+        faq = ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q,a in questions)
+        for screen, idx in cards:
+            image = f'assets/screens/{gallery}/{screen}.jpg'
+            assert Path(image).is_file(), image
+            features += f"""
+<div class="feature"><h3>{t[idx]}</h3>
+<a class="screen" href="{image}" aria-haspopup="dialog"><img loading="lazy" src="{image}" width="1206" height="2622" alt="{t[idx]}"></a>
+<p>{t[idx+1]}</p></div>"""
         main = f"""
 <section id="features" class="wrap"><h2>{feature_title}</h2>
+<p class="caption">{caption}</p>
 <div class="features">{features}</div></section>
+<dialog id="preview"><form method="dialog"><button aria-label="{close}">×</button></form><img alt=""></dialog>
+<script src="screens.js" defer></script>
 <section class="note" aria-labelledby="important"><div class="wrap">
 <h2 id="important">{reminder}</h2><p>{t[20]}</p></div></section>
 <section id="family" class="wrap"><h2>{t[8]}</h2>
 <ol><li><h3>{link_title}</h3><p>{t[18]}</p></li>
-<li><h3>{accept}</h3><p>{t[19]}</p></li></ol></section>"""
+<li><h3>{accept}</h3><p>{t[19]}</p></li></ol>
+<div class="faq">{faq}</div></section>"""
     title=t[2]+' · '+(t[3] if policy else t[5]+' '+t[6])
     Path(filename(lang,policy)).write_text(f"""<!doctype html>
 <html lang="{lang}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title><meta name="description" content="{sections[0][1] if policy else t[7]}">
-<link rel="icon" href="assets/icon.png?v=paperfam1"><link rel="stylesheet" href="style.css?v=paper1">
+<link rel="icon" href="assets/icon.png?v=paperfam1"><link rel="stylesheet" href="style.css?v=gallery1">
 <script defer src="https://cloud.umami.is/script.js" data-website-id="592c511d-7af7-4aef-a215-2c7a1019bbd2" data-tag="littleHello" data-domains="xuwupeng2000.github.io"></script>
 </head>
 <body class="{'policy' if policy else 'landing'}">
