@@ -60,7 +60,7 @@ def render(lang, policy):
 <html lang="{lang}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title><meta name="description" content="{sections[0][1] if policy else t[7]}">
-<link rel="icon" href="assets/icon.png?v=fam"><link rel="stylesheet" href="style.css?v=paper1">
+<link rel="icon" href="assets/icon.png?v=paperfam1"><link rel="stylesheet" href="style.css?v=paper1">
 <script defer src="https://cloud.umami.is/script.js" data-website-id="592c511d-7af7-4aef-a215-2c7a1019bbd2" data-tag="littleHello" data-domains="xuwupeng2000.github.io"></script>
 </head>
 <body class="{'policy' if policy else 'landing'}">
@@ -70,12 +70,12 @@ def render(lang, policy):
 <a href="https://www.youtube.com/@JackVo" aria-label="YouTube"><img src="assets/social/youtube.png" width="26" height="26" alt=""></a>
 <a href="https://www.linkedin.com/in/xuwupeng2000/" aria-label="LinkedIn"><img src="assets/social/linkedin.png" width="26" height="26" alt=""></a>
 </nav>
-<header class="wrap"><a class="brand" href="{home}"><img src="assets/icon.png?v=fam" width="86" alt="">{t[2]}</a>
+<header class="wrap"><a class="brand" href="{home}"><img src="assets/icon.png?v=paperfam1" width="86" alt="">{t[2]}</a>
 <nav>{jump}<a href="{privacy if not policy else home}">{t[3] if not policy else t[21]}</a>
 <details><summary>{t[1]}</summary><div>{options}</div></details></nav></header>
 {hero}</div>
 <main>{main}</main>
-<footer><div class="wrap"><span>© 2026 {t[2]}</span><a href="{privacy}">{t[3]}</a><a href="mailto:jack.firewoods2026@gmail.com">{t[4]}</a></div></footer>
+<footer><div class="wrap"><span>© 2026 火森林</span><a href="{privacy}">{t[3]}</a><a href="mailto:jack.firewoods2026@gmail.com">{t[4]}</a></div></footer>
 </body></html>
 """)
 for code in languages:
