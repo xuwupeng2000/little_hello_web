@@ -5,7 +5,7 @@ lines = Path("copy.txt").read_text().splitlines()
 languages = {}
 for i in range(0,len(lines),10):
     row = list(map(escape,lines[i].split('|')))
-    assert len(row)==29, row[0]
+    assert len(row)==34, row[0]
     blocks = [list(map(escape,p.split('|'))) for p in lines[i+1:i+10]]
     assert len(blocks)==9 and all(len(pair)==2 and all(pair) for pair in blocks), row[0]
     languages[row[0]] = row, blocks[:2], blocks[2:]
@@ -16,7 +16,7 @@ def filename(lang,policy):
 
 def render(lang, policy):
     t, questions, sections = languages[lang]
-    reminder, social, nav_title, feature_title, link_title, accept, caption = t[22:]
+    reminder, social, nav_title, feature_title, link_title, accept, caption, free = t[22:30]
     home, privacy = filename(lang,False),filename(lang,True)
     options = []
     for code, data in languages.items():
@@ -36,30 +36,45 @@ def render(lang, policy):
 <div class="hero wrap"><div class="copy">
 <h1>{t[5]}<br>{t[6]}</h1>
 <p>{t[7]}</p>
-<strong class="privacy-promise">{t[9]}</strong>
+
 <div class="actions"><a class="cta" href="#family">{t[8]} <span aria-hidden="true">↓</span></a>
 <span class="version">iPhone · iOS 17+</span></div>
+<strong class="privacy-promise">{t[9]}</strong>
 </div></div>"""
-        cards = [('checkin',12), ('schedule',10), ('family',14), ('medicine',16)]
+        chapters = ['schedule', 'checkin', 'family', 'medicine']
         features = ''
         gallery = 'en' if lang == 'ms' else lang
         faq = ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q,a in questions)
-        for screen, idx in cards:
+        for step, screen in enumerate(chapters, 1):
+            idx = 8 + step * 2
+            label = t[29 + step]
             image = f'assets/screens/{gallery}/{screen}.jpg'
             assert Path(image).is_file(), image
             features += f"""
-<div class="feature"><h3>{t[idx]}</h3>
-<a class="screen" href="{image}" aria-haspopup="dialog"><img loading="lazy" src="{image}" width="1206" height="2622" alt="{t[idx]}"></a>
-<p>{t[idx+1]}</p></div>"""
+<div class="chapter {screen}">
+  <div class="narrative"><span class="step"><span aria-hidden="true">{step:02}</span>{label}</span>
+    <h3>{t[idx]}</h3><p>{t[idx+1]}</p>
+  </div>
+  <div class="scene">
+    <a class="screen" href="{image}" aria-haspopup="dialog">
+      <img loading="lazy" src="{image}" width="1206" height="2622" alt="{label}">
+      <span class="zoom" aria-hidden="true">＋</span>
+    </a>
+  </div>
+</div>"""
         main = f"""
-<section id="features" class="wrap"><h2>{feature_title}</h2>
+<section id="features" class="wrap" aria-labelledby="story-heading">
+<h2 id="story-heading">{feature_title}</h2>
 <p class="caption">{caption}</p>
-<div class="features">{features}</div></section>
+<div class="chapters">{features}</div>
+<div class="invitation"><a class="cta" href="#family">{t[8]} <span aria-hidden="true">↓</span></a>
+<p>{free}</p></div></section>
 <dialog id="preview"><form method="dialog"><button aria-label="{close}">×</button></form><img alt=""></dialog>
 <script src="screens.js" defer></script>
 <section class="note" aria-labelledby="important"><div class="wrap">
-<h2 id="important">{reminder}</h2><p>{t[20]}</p></div></section>
+<h2 id="important"><span class="mark" aria-hidden="true">!</span>{reminder}</h2><p>{t[20]}</p></div></section>
 <section id="family" class="wrap"><h2>{t[8]}</h2>
+<p class="pair-cost">{t[9]}</p>
 <ol><li><h3>{link_title}</h3><p>{t[18]}</p></li>
 <li><h3>{accept}</h3><p>{t[19]}</p></li></ol>
 <div class="faq">{faq}</div></section>"""
@@ -68,7 +83,7 @@ def render(lang, policy):
 <html lang="{lang}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title><meta name="description" content="{sections[0][1] if policy else t[7]}">
-<link rel="icon" href="assets/icon.png?v=paperfam1"><link rel="stylesheet" href="style.css?v=gallery1">
+<link rel="icon" href="assets/icon.png?v=paperfam1"><link rel="stylesheet" href="style.css?v=story1">
 <script defer src="https://cloud.umami.is/script.js" data-website-id="592c511d-7af7-4aef-a215-2c7a1019bbd2" data-tag="littleHello" data-domains="xuwupeng2000.github.io"></script>
 </head>
 <body class="{'policy' if policy else 'landing'}">
