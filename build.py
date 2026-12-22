@@ -10,6 +10,13 @@ for i in range(0,len(lines),10):
     assert len(blocks)==9 and all(len(pair)==2 and all(pair) for pair in blocks), row[0]
     languages[row[0]] = row, blocks[:2], blocks[2:]
 
+english_names = {
+    'zh-Hans': 'Chinese (Simplified)', 'zh-Hant': 'Chinese (Traditional)',
+    'da': 'Danish', 'en': 'English', 'id': 'Indonesian', 'ja': 'Japanese',
+    'ko': 'Korean', 'ms': 'Malay', 'th': 'Thai', 'vi': 'Vietnamese',
+}
+menu_order = sorted(languages, key=english_names.__getitem__)
+
 def filename(lang,policy):
     base = 'privacy' if policy else 'index'
     return base + ('' if lang=='zh-Hans' else '-'+lang) + '.html'
@@ -19,7 +26,8 @@ def render(lang, policy):
     reminder, social, nav_title, feature_title, link_title, accept, caption, free = t[22:30]
     home, privacy = filename(lang,False),filename(lang,True)
     options = []
-    for code, data in languages.items():
+    for code in menu_order:
+        data = languages[code]
         current = ' aria-current="page"' if code == lang else ''
         options.append(f'<a href="{filename(code,policy)}" lang="{code}"{current}>{data[0][1]}</a>')
     options = ''.join(options)
